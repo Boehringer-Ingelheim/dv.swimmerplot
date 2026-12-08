@@ -182,40 +182,16 @@ test_that(
     )
   )
   
-  expect_error(
-    mod_swimmerplot(
-      module_id = "test_id",
-      response_dataset_name = "rs",
-      trt_ongoing_var = "ongoing",
-      trt_tooltip_vars = c("Treatment: " = "EXTRT"),
-      trt_legend_label = "Treatment",
-      result_study_day_var = "day",
-      result_tooltip_vars = c("Response: " = "RSORRES"),
-      result_cat_var = "cat",
-      result_legend_label = "Response",
-      plot_title = "Title",
-      plot_x_label = "X",
-      plot_y_label = "Y",
-      sort_direction = "invalid"
-    )
+  # Invalid arguments are reported by `meta$check_mod_fn()` (early error feedback)
+  datasets <- list(
+    dm = data.frame(USUBJID = "S1", SEX = "F", RACE = "R", ARM = "A"),
+    ex = data.frame(USUBJID = "S1", EXSTDY = 1, EXENDY = 2, EXTRT = "T")
   )
+  mod_bad_sort <- expect_silent(mod_swimmerplot(module_id = "test_id", sort_direction = "invalid"))
+  expect_true(any(grepl("sort_direction", mod_bad_sort$meta$check_mod_fn(list(), datasets))))
   
-  expect_error(
-    mod_swimmerplot(
-      module_id = NULL,
-      response_dataset_name = "rs",
-      trt_ongoing_var = "ongoing",
-      trt_tooltip_vars = c("Treatment: " = "EXTRT"),
-      trt_legend_label = "Treatment",
-      result_study_day_var = "day",
-      result_tooltip_vars = c("Response: " = "RSORRES"),
-      result_cat_var = "cat",
-      result_legend_label = "Response",
-      plot_title = "Title",
-      plot_x_label = "X",
-      plot_y_label = "Y"
-    )
-  )
+  mod_bad_id <- expect_silent(mod_swimmerplot(module_id = NULL))
+  expect_true(any(grepl("module_id", mod_bad_id$meta$check_mod_fn(list(), datasets))))
 })
 
 test_that(

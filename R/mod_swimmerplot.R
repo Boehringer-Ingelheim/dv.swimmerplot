@@ -717,60 +717,9 @@ mod_swimmerplot <- function(
     filter_values = NULL,
     filter_default_vals = NULL
 ) {
-  checkmate::assert_string(module_id)
-  checkmate::assert_string(subject_level_dataset_name)
-  checkmate::assert_string(exposure_dataset_name)
-  checkmate::assert_string(response_dataset_name, null.ok = TRUE)
-  checkmate::assert_string(subjid_var)
-  checkmate::assert_character(group_by_vars, null.ok = TRUE)
-  checkmate::assert_character(sort_by_vars, null.ok = TRUE)
-  checkmate::assert_choice(sort_direction, choices = c("asc", "desc"))
-  checkmate::assert_string(trt_start_day_var)
-  checkmate::assert_string(trt_end_day_var)
-  checkmate::assert_string(trt_ongoing_var, null.ok = TRUE)
-  checkmate::assert_character(trt_tooltip_vars, null.ok = TRUE)
-  checkmate::assert_string(trt_group_var)
-  checkmate::assert_string(trt_legend_label, null.ok = TRUE)
-  checkmate::assert(
-    checkmate::check_character(color_palette, names = "named", null.ok = TRUE),
-    checkmate::check_character(color_palette, min.len = 0, null.ok = TRUE)
-  )
-  checkmate::assert_string(result_study_day_var, null.ok = TRUE)
-  checkmate::assert_character(result_tooltip_vars, null.ok = TRUE)
-  checkmate::assert_character(trt_annotation_vars, null.ok = TRUE)
-  checkmate::assert_number(trt_annotation_x, null.ok = TRUE)
-  checkmate::assert_string(result_cat_var, null.ok = TRUE)
-  checkmate::assert_string(result_legend_label, null.ok = TRUE)
-  checkmate::assert(
-    checkmate::check_numeric(shape_mapping, names = "named", null.ok = TRUE),
-    checkmate::check_numeric(shape_mapping, min.len = 0, null.ok = TRUE)
-  )
-  checkmate::assert_string(plot_title, null.ok = TRUE)
-  checkmate::assert_string(plot_subtitle, null.ok = TRUE)
-  checkmate::assert_string(plot_x_label, null.ok = TRUE)
-  checkmate::assert_string(plot_y_label, null.ok = TRUE)
-  checkmate::assert_number(plot_width, lower = 0, null.ok = TRUE)
-  checkmate::assert_number(plot_height, lower = 0, null.ok = TRUE)
-  checkmate::assert_string(receiver_id, null.ok = TRUE)
-  checkmate::assert_string(filter_data, null.ok = TRUE)
-  checkmate::assert_string(filter_var, null.ok = TRUE)
-  checkmate::assert_character(
-    filter_values,
-    min.chars = 1,
-    any.missing = FALSE,
-    unique = TRUE,
-    min.len = 1,
-    null.ok = TRUE
-  )
-  checkmate::assert_character(
-    filter_default_vals,
-    min.chars = 1,
-    any.missing = FALSE,
-    unique = TRUE,
-    min.len = 1,
-    null.ok = TRUE
-  )
-  
+  # Argument validation happens in `check_mod_swimmerplot()`
+  filter_var_explicit <- !missing(filter_var)
+
   ui <- function(mod_id) {
     swimmerplot_UI(
       id = mod_id,
@@ -852,7 +801,218 @@ mod_swimmerplot <- function(
     exposure_dataset_name,
     response_dataset_name
   )
-  meta <- list(dataset_info = list(all = dataset_names))
+  meta <- list(
+    dataset_info = list(all = dataset_names),
+    check_mod_fn = function(afmm, datasets) {
+      check_mod_swimmerplot(
+        afmm, datasets, module_id, subject_level_dataset_name, exposure_dataset_name, response_dataset_name,
+        subjid_var, group_by_vars, sort_by_vars, sort_direction, trt_start_day_var, trt_end_day_var,
+        trt_ongoing_var, trt_tooltip_vars, trt_group_var, trt_legend_label, color_palette, result_study_day_var,
+        result_tooltip_vars, trt_annotation_vars, trt_annotation_x, result_cat_var, result_legend_label,
+        shape_mapping, plot_title, plot_subtitle, plot_x_label, plot_y_label, plot_width, plot_height,
+        receiver_id, filter_data, filter_var, filter_values, filter_default_vals,
+        filter_var_explicit = filter_var_explicit
+      )
+    }
+  )
 
   list(ui = ui, server = server, module_id = module_id, meta = meta)
+}
+
+mod_swimmerplot_API_docs <- list(
+  "Swimmer Plot",
+  module_id = list("Unique identifier for the module"),
+  subject_level_dataset_name = list("Name of the dataset containing the subject level information"),
+  exposure_dataset_name = list("Name of the dataset containing the exposure records"),
+  response_dataset_name = list("Name of the dataset containing the response records"),
+  subjid_var = list("Subject identifier variable"),
+  group_by_vars = list("Candidate variables for grouping subjects"),
+  sort_by_vars = list("Candidate variables for sorting subjects"),
+  sort_direction = list("Sort direction (\"asc\" or \"desc\")"),
+  trt_start_day_var = list("Exposure start day variable"),
+  trt_end_day_var = list("Exposure end day variable"),
+  trt_ongoing_var = list("Variable flagging ongoing exposure"),
+  trt_tooltip_vars = list("Exposure tooltip variables"),
+  trt_group_var = list("Exposure type variable"),
+  trt_legend_label = list("Legend title for the exposure type"),
+  color_palette = list("Mapping of exposure types to colors"),
+  result_study_day_var = list("Response study day variable"),
+  result_tooltip_vars = list("Response tooltip variables"),
+  trt_annotation_vars = list("Exposure annotation variables"),
+  trt_annotation_x = list("X-axis position of the exposure annotation column"),
+  result_cat_var = list("Response type variable"),
+  result_legend_label = list("Legend title for the response type"),
+  shape_mapping = list("Mapping of response types to point shapes"),
+  plot_title = list("Main plot title"),
+  plot_subtitle = list("Plot subtitle"),
+  plot_x_label = list("X-axis label"),
+  plot_y_label = list("Y-axis label"),
+  plot_width = list("Plot width in inches"),
+  plot_height = list("Plot height in inches"),
+  receiver_id = list("ID of the module receiving subject selection events"),
+  filter_data = list("Name of the dataset used to populate the local filter"),
+  filter_var = list("Variable used for local filtering"),
+  filter_values = list("Values restricting the available filter choices"),
+  filter_default_vals = list("Default selected values for the filter variable")
+)
+
+mod_swimmerplot_API_spec <- TC$group(
+  module_id = TC$mod_ID(),
+  subject_level_dataset_name = TC$dataset_name() |> TC$flag("subject_level_dataset_name"),
+  exposure_dataset_name = TC$dataset_name(),
+  response_dataset_name = TC$dataset_name() |> TC$flag("optional", "manual_check"),
+  subjid_var = TC$col("subject_level_dataset_name", TC$or(TC$character(), TC$factor())) |> TC$flag("subjid_var"),
+  group_by_vars = TC$col("subject_level_dataset_name") |> TC$flag("one_or_more", "optional"),
+  sort_by_vars = TC$col("subject_level_dataset_name") |> TC$flag("one_or_more", "optional"),
+  sort_direction = TC$character() |> TC$flag("manual_check"),
+  trt_start_day_var = TC$col("exposure_dataset_name", TC$numeric()),
+  trt_end_day_var = TC$col("exposure_dataset_name", TC$numeric()),
+  trt_ongoing_var = TC$col("exposure_dataset_name", TC$logical()) |> TC$flag("optional"),
+  trt_tooltip_vars = TC$col("exposure_dataset_name") |> TC$flag("one_or_more", "optional"),
+  trt_group_var = TC$col("exposure_dataset_name"),
+  trt_legend_label = TC$character() |> TC$flag("optional"),
+  color_palette = TC$character() |> TC$flag("zero_or_more", "optional"),
+  result_study_day_var = TC$col("response_dataset_name", TC$numeric()) |> TC$flag("optional", "manual_check"),
+  result_tooltip_vars = TC$col("response_dataset_name") |> TC$flag("one_or_more", "optional", "manual_check"),
+  trt_annotation_vars = TC$col("exposure_dataset_name") |> TC$flag("one_or_more", "optional"),
+  trt_annotation_x = TC$numeric() |> TC$flag("optional", "manual_check"),
+  result_cat_var = TC$col("response_dataset_name") |> TC$flag("optional", "manual_check"),
+  result_legend_label = TC$character() |> TC$flag("optional"),
+  shape_mapping = TC$numeric() |> TC$flag("zero_or_more", "optional", "manual_check"),
+  plot_title = TC$character() |> TC$flag("optional"),
+  plot_subtitle = TC$character() |> TC$flag("optional"),
+  plot_x_label = TC$character() |> TC$flag("optional"),
+  plot_y_label = TC$character() |> TC$flag("optional"),
+  plot_width = TC$numeric(min = 0) |> TC$flag("optional", "manual_check"),
+  plot_height = TC$numeric(min = 0) |> TC$flag("optional", "manual_check"),
+  receiver_id = TC$character() |> TC$flag("optional"),
+  filter_data = TC$dataset_name() |> TC$flag("optional", "manual_check"),
+  filter_var = TC$character() |> TC$flag("optional"),
+  filter_values = TC$character() |> TC$flag("one_or_more", "optional"),
+  filter_default_vals = TC$character() |> TC$flag("one_or_more", "optional")
+) |> TC$attach_docs(mod_swimmerplot_API_docs)
+
+check_mod_swimmerplot <- function(
+    afmm, datasets, module_id, subject_level_dataset_name, exposure_dataset_name, response_dataset_name,
+    subjid_var, group_by_vars, sort_by_vars, sort_direction, trt_start_day_var, trt_end_day_var,
+    trt_ongoing_var, trt_tooltip_vars, trt_group_var, trt_legend_label, color_palette, result_study_day_var,
+    result_tooltip_vars, trt_annotation_vars, trt_annotation_x, result_cat_var, result_legend_label,
+    shape_mapping, plot_title, plot_subtitle, plot_x_label, plot_y_label, plot_width, plot_height,
+    receiver_id, filter_data, filter_var, filter_values, filter_default_vals, filter_var_explicit = TRUE
+) {
+  err <- CM$container()
+
+  OK <- check_mod_swimmerplot_auto(
+    afmm, datasets,
+    module_id, subject_level_dataset_name, exposure_dataset_name, response_dataset_name,
+    subjid_var, group_by_vars, sort_by_vars, sort_direction, trt_start_day_var, trt_end_day_var,
+    trt_ongoing_var, trt_tooltip_vars, trt_group_var, trt_legend_label, color_palette, result_study_day_var,
+    result_tooltip_vars, trt_annotation_vars, trt_annotation_x, result_cat_var, result_legend_label,
+    shape_mapping, plot_title, plot_subtitle, plot_x_label, plot_y_label, plot_width, plot_height,
+    receiver_id, filter_data, filter_var, filter_values, filter_default_vals,
+    err
+  )
+
+  available_dataset_names <- paste(sprintf('"%s"', names(datasets)), collapse = ", ")
+  check_optional_dataset_name <- function(name, value) {
+    CM$assert(
+      container = err,
+      cond = is.null(value) || (checkmate::test_string(value) && value %in% names(datasets)),
+      msg = sprintf(
+        "`%s` should be either `NULL` or a string referring to one of the available dataset names: %s.",
+        name, available_dataset_names
+      )
+    )
+  }
+
+  CM$assert(
+    container = err,
+    cond = checkmate::test_choice(sort_direction, c("asc", "desc")),
+    msg = "The value assigned to `sort_direction` should be either \"asc\" or \"desc\"."
+  )
+
+  ok_response <- check_optional_dataset_name("response_dataset_name", response_dataset_name)
+  if (ok_response && !is.null(response_dataset_name)) {
+    rs <- datasets[[response_dataset_name]]
+    if (isTRUE(OK[["subjid_var"]])) {
+      CM$check_subjid_col(datasets, "response_dataset_name", response_dataset_name, "subjid_var", subjid_var, err)
+    }
+    CM$assert(
+      container = err,
+      cond = !is.null(result_study_day_var),
+      msg = "`result_study_day_var` is required when `response_dataset_name` is provided."
+    ) && CM$check_dataset_colum_name(
+      "result_study_day_var", result_study_day_var, TC$numeric(), list(), response_dataset_name, rs, err
+    )
+    CM$check_dataset_colum_name(
+      "result_cat_var", result_cat_var, TC$anything(), list(optional = TRUE), response_dataset_name, rs, err
+    )
+    CM$check_dataset_colum_name(
+      "result_tooltip_vars", result_tooltip_vars, TC$anything(), list(one_or_more = TRUE, optional = TRUE),
+      response_dataset_name, rs, err
+    )
+  }
+
+  CM$assert(
+    container = err,
+    cond = checkmate::test_number(trt_annotation_x, finite = TRUE, null.ok = TRUE),
+    msg = "The value assigned to `trt_annotation_x` should be a single finite number."
+  )
+  CM$assert(
+    container = err,
+    cond = checkmate::test_numeric(shape_mapping, any.missing = FALSE, null.ok = TRUE),
+    msg = "The value assigned to `shape_mapping` should be a numeric vector without missing values."
+  )
+  for (name in c("plot_width", "plot_height")) {
+    CM$assert(
+      container = err,
+      cond = checkmate::test_number(get(name), lower = 0, finite = TRUE, null.ok = TRUE),
+      msg = sprintf("The value assigned to `%s` should be a single finite non-negative number.", name)
+    )
+  }
+
+  ok_filter_data <- check_optional_dataset_name("filter_data", filter_data)
+  if (filter_var_explicit && ok_filter_data && !is.null(filter_data) && isTRUE(OK[["filter_var"]]) &&
+        !is.null(filter_var)) {
+    CM$assert(
+      container = err,
+      cond = filter_var %in% names(datasets[[filter_data]]),
+      msg = sprintf(
+        "The value of parameter <b>`filter_var`</b> (<b>\"%s\"</b>) should be a column of dataset <b>`%s`</b>.",
+        filter_var, filter_data
+      )
+    )
+  }
+
+  for (name in c("filter_values", "filter_default_vals")) {
+    value <- get(name)
+    if (isTRUE(OK[[name]]) && !is.null(value)) {
+      CM$assert(
+        container = err,
+        cond = !anyNA(value) && all(nchar(value) > 0) && !anyDuplicated(value),
+        msg = sprintf("`%s` should contain unique, non-missing and non-empty values.", name)
+      )
+    }
+  }
+
+  module_names <- afmm[["module_names"]]
+  if (isTRUE(OK[["receiver_id"]]) && !is.null(receiver_id) && !is.null(module_names)) {
+    other_ids <- setdiff(names(module_names), module_id)
+    CM$assert(
+      container = err,
+      cond = receiver_id %in% names(module_names),
+      msg = sprintf(
+        "`receiver_id` (\"%s\") does not refer to any module in the app. %s",
+        receiver_id,
+        if (length(other_ids) == 0) {
+          "No other modules are available."
+        } else {
+          sprintf("Available module IDs: %s.", paste(sprintf('"%s"', other_ids), collapse = ", "))
+        }
+      )
+    )
+  }
+
+  res <- err[["messages"]]
+  return(res)
 }
