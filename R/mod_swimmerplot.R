@@ -718,7 +718,6 @@ mod_swimmerplot <- function(
     filter_default_vals = NULL
 ) {
   # Argument validation happens in `check_mod_swimmerplot()`
-  filter_var_explicit <- !missing(filter_var)
 
   ui <- function(mod_id) {
     swimmerplot_UI(
@@ -810,8 +809,7 @@ mod_swimmerplot <- function(
         trt_ongoing_var, trt_tooltip_vars, trt_group_var, trt_legend_label, color_palette, result_study_day_var,
         result_tooltip_vars, trt_annotation_vars, trt_annotation_x, result_cat_var, result_legend_label,
         shape_mapping, plot_title, plot_subtitle, plot_x_label, plot_y_label, plot_width, plot_height,
-        receiver_id, filter_data, filter_var, filter_values, filter_default_vals,
-        filter_var_explicit = filter_var_explicit
+        receiver_id, filter_data, filter_var, filter_values, filter_default_vals
       )
     }
   )
@@ -898,7 +896,7 @@ check_mod_swimmerplot <- function(
     trt_ongoing_var, trt_tooltip_vars, trt_group_var, trt_legend_label, color_palette, result_study_day_var,
     result_tooltip_vars, trt_annotation_vars, trt_annotation_x, result_cat_var, result_legend_label,
     shape_mapping, plot_title, plot_subtitle, plot_x_label, plot_y_label, plot_width, plot_height,
-    receiver_id, filter_data, filter_var, filter_values, filter_default_vals, filter_var_explicit = TRUE
+    receiver_id, filter_data, filter_var, filter_values, filter_default_vals
 ) {
   err <- CM$container()
 
@@ -972,8 +970,7 @@ check_mod_swimmerplot <- function(
   }
 
   ok_filter_data <- check_optional_dataset_name("filter_data", filter_data)
-  if (filter_var_explicit && ok_filter_data && !is.null(filter_data) && isTRUE(OK[["filter_var"]]) &&
-        !is.null(filter_var)) {
+  if (ok_filter_data && !is.null(filter_data) && isTRUE(OK[["filter_var"]]) && !is.null(filter_var)) {
     CM$assert(
       container = err,
       cond = filter_var %in% names(datasets[[filter_data]]),
