@@ -1,5 +1,7 @@
 .Rproj.user
 .Rprofile
+.Rhistory
+*.Rproj
 docs/
 renv/
 renv.lock
