@@ -1,3 +1,7 @@
+# dv.swimmerplot 1.3.1-9000
+
+- Implement early error feedback
+
 # dv.swimmerplot 1.3.1
 
 - Address dv.manager deprecation warning messages
